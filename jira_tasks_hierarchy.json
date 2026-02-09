@@ -1,0 +1,335 @@
+{
+  "project_key": "ECOM",
+  "total_issues": 19,
+  "hierarchy": {
+    "feature": {
+      "summary": "E-Commerce Checkout Enhancements - Loyalty Rewards Module",
+      "description": "Implement Smart Loyalty Point Redemption feature to allow registered users to apply accumulated loyalty points toward their purchase during the checkout process.",
+      "issue_type": "Feature",
+      "priority": "High",
+      "labels": ["loyalty", "checkout", "enhancement", "REQ-LR-2026"]
+    },
+    "epics": [
+      {
+        "summary": "Loyalty Points Eligibility & Validation",
+        "description": "As a Product Owner, I want to ensure that only eligible users can redeem loyalty points with proper validation rules, so that the system maintains business integrity and prevents misuse.",
+        "issue_type": "Epic",
+        "priority": "High",
+        "acceptance_criteria": [
+          "Only logged-in users can see redemption options",
+          "Minimum 500 points balance required",
+          "Cart subtotal must be at least $20.00",
+          "Points balance validation works correctly"
+        ],
+        "stories": [
+          {
+            "summary": "Implement User Login & Points Balance Check",
+            "description": "As a registered user, I want to see the 'Redeem Points' option only when I'm logged in and have at least 500 points, so that I can apply my loyalty rewards.",
+            "issue_type": "Story",
+            "priority": "High",
+            "acceptance_criteria": [
+              "Redeem Points button is hidden for anonymous users",
+              "Redeem Points button is hidden for users with < 500 points",
+              "User's current points balance is displayed accurately",
+              "Real-time balance check is performed on page load"
+            ],
+            "subtasks": [
+              {
+                "summary": "Create API endpoint to fetch user loyalty points balance",
+                "description": "Develop REST API endpoint GET /api/loyalty/balance that returns the current points balance for authenticated users.",
+                "priority": "High"
+              },
+              {
+                "summary": "Implement frontend eligibility logic for Redeem Points button",
+                "description": "Add JavaScript/React logic to show/hide the Redeem Points option based on login status and minimum 500 points requirement.",
+                "priority": "High"
+              },
+              {
+                "summary": "Write JUnit tests for eligibility validation logic",
+                "description": "Create comprehensive unit tests covering: logged-in user with 500+ points, logged-in user with <500 points, anonymous user scenarios.",
+                "priority": "Medium"
+              }
+            ]
+          },
+          {
+            "summary": "Implement Cart Minimum Validation",
+            "description": "As a business analyst, I want to ensure points can only be applied when cart subtotal is at least $20.00, so that we maintain minimum order value requirements.",
+            "issue_type": "Story",
+            "priority": "High",
+            "acceptance_criteria": [
+              "System blocks redemption if cart subtotal < $20.00",
+              "Clear error message displayed when minimum not met",
+              "Validation occurs before taxes and shipping calculation",
+              "Real-time validation as cart items change"
+            ],
+            "subtasks": [
+              {
+                "summary": "Add cart subtotal validation service",
+                "description": "Create service method to calculate cart subtotal (excluding taxes/shipping) and validate against $20.00 minimum.",
+                "priority": "High"
+              },
+              {
+                "summary": "Display user-friendly error message for cart minimum",
+                "description": "Show tooltip/alert when user attempts to redeem points with cart < $20.00: 'Cart minimum of $20.00 required to redeem points.'",
+                "priority": "Medium"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "summary": "Points Conversion & Redemption Logic",
+        "description": "As a Developer, I want to implement the core conversion and redemption calculation logic, so that points are accurately converted to dollar discounts with proper constraints.",
+        "issue_type": "Epic",
+        "priority": "High",
+        "acceptance_criteria": [
+          "Conversion rate of 100 points = $1.00 is enforced",
+          "Maximum 5,000 points ($50.00) per transaction enforced",
+          "Users cannot redeem more points than available balance",
+          "Discount is calculated and applied correctly"
+        ],
+        "stories": [
+          {
+            "summary": "Build Points-to-Dollar Conversion Engine",
+            "description": "As a system, I want to convert loyalty points to USD at a rate of 100 points = $1.00, so that users receive accurate discounts.",
+            "issue_type": "Story",
+            "priority": "High",
+            "acceptance_criteria": [
+              "Conversion formula: discount = points / 100",
+              "Handles fractional points correctly (round down to nearest cent)",
+              "Maximum redemption of 5,000 points enforced",
+              "Cannot exceed available points balance"
+            ],
+            "subtasks": [
+              {
+                "summary": "Create PointsConversionService class",
+                "description": "Implement service with methods: calculateDiscount(points), validateRedemption(points, balance), enforceMaximum(points).",
+                "priority": "High"
+              },
+              {
+                "summary": "Write unit tests for conversion edge cases",
+                "description": "Test scenarios: exactly 100 points, 5000 points, 5001 points (should fail), 0 points, negative points, points > balance.",
+                "priority": "High"
+              }
+            ]
+          },
+          {
+            "summary": "Apply Points Discount to Cart Total",
+            "description": "As a shopper, I want my redeemed points to be applied as a discount to my cart, so that I can see the reduced total before completing payment.",
+            "issue_type": "Story",
+            "priority": "High",
+            "acceptance_criteria": [
+              "Discount line item appears in cart summary",
+              "Discount is labeled 'Loyalty Points Discount'",
+              "Discount amount is subtracted from subtotal (not taxes/shipping)",
+              "Order total reflects the discount accurately"
+            ],
+            "subtasks": [
+              {
+                "summary": "Update cart calculation service to include points discount",
+                "description": "Modify CartService to accept pointsDiscount parameter and adjust subtotal calculation accordingly.",
+                "priority": "High"
+              },
+              {
+                "summary": "Update checkout UI to display points discount line",
+                "description": "Add 'Loyalty Points Discount: -$XX.XX' row in the order summary section of checkout page.",
+                "priority": "Medium"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "summary": "Payment Processing & Partial Payment Handling",
+        "description": "As a Payment Processor, I want to handle scenarios where points don't cover the full order total, so that users can complete their purchase with a secondary payment method.",
+        "issue_type": "Epic",
+        "priority": "High",
+        "acceptance_criteria": [
+          "System detects when points don't cover full balance",
+          "UI prompts for secondary payment method",
+          "Credit Card and PayPal options are available",
+          "Transaction completes successfully with combined payment"
+        ],
+        "stories": [
+          {
+            "summary": "Implement Partial Payment Detection",
+            "description": "As a checkout system, I want to detect when redeemed points don't cover the full order total, so that I can request additional payment.",
+            "issue_type": "Story",
+            "priority": "High",
+            "acceptance_criteria": [
+              "Calculate remaining balance after points discount",
+              "Show remaining amount clearly to user",
+              "Enable secondary payment method selection",
+              "Disable checkout button until payment method selected"
+            ],
+            "subtasks": [
+              {
+                "summary": "Create payment balance calculation logic",
+                "description": "Implement method: calculateRemainingBalance(orderTotal, pointsDiscount) that returns amount still owed.",
+                "priority": "High"
+              },
+              {
+                "summary": "Build UI for secondary payment method selection",
+                "description": "Display 'Remaining Balance: $XX.XX' and show Credit Card / PayPal radio buttons when points < total.",
+                "priority": "High"
+              }
+            ]
+          },
+          {
+            "summary": "Integrate Credit Card & PayPal for Remaining Balance",
+            "description": "As a user, I want to pay the remaining balance with Credit Card or PayPal, so that I can complete my order when points don't cover the full amount.",
+            "issue_type": "Story",
+            "priority": "High",
+            "acceptance_criteria": [
+              "Credit Card payment gateway processes remaining amount",
+              "PayPal payment gateway processes remaining amount",
+              "Transaction record shows split payment (points + card/PayPal)",
+              "Receipt displays both payment methods"
+            ],
+            "subtasks": [
+              {
+                "summary": "Update payment gateway integration for partial amounts",
+                "description": "Modify existing Stripe/PayPal integration to accept custom amount parameter for remaining balance.",
+                "priority": "High"
+              },
+              {
+                "summary": "Create transaction record for split payments",
+                "description": "Update Order model to store: pointsUsed, pointsDiscount, secondaryPaymentMethod, secondaryPaymentAmount.",
+                "priority": "Medium"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "summary": "Refund & Cancellation Handling",
+        "description": "As a Customer Service Representative, I want points to be automatically refunded when orders are canceled, so that customers don't lose their loyalty rewards.",
+        "issue_type": "Epic",
+        "priority": "Medium",
+        "acceptance_criteria": [
+          "Points are refunded within 24 hours of cancellation",
+          "Refund transaction is logged in user's points history",
+          "User receives notification of points refund",
+          "System handles partial refunds correctly"
+        ],
+        "stories": [
+          {
+            "summary": "Implement Automatic Points Refund on Order Cancellation",
+            "description": "As a system, I want to automatically refund loyalty points when an order is canceled, so that users' points balances are restored.",
+            "issue_type": "Story",
+            "priority": "Medium",
+            "acceptance_criteria": [
+              "Points refund triggers on order status = 'Canceled'",
+              "Refund completes within 24 hours",
+              "Points are added back to user's balance",
+              "Transaction history shows refund entry"
+            ],
+            "subtasks": [
+              {
+                "summary": "Create refund points service method",
+                "description": "Implement LoyaltyService.refundPoints(userId, orderId, points) that credits points back to user account.",
+                "priority": "Medium"
+              },
+              {
+                "summary": "Add order cancellation event listener",
+                "description": "Create event handler that listens for OrderCanceledEvent and triggers points refund process.",
+                "priority": "Medium"
+              },
+              {
+                "summary": "Write integration tests for refund workflow",
+                "description": "Test: cancel order with points → verify points refunded → verify transaction logged → verify user notified.",
+                "priority": "Low"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "summary": "Business Rules & Constraints Implementation",
+        "description": "As a Business Analyst, I want to enforce all business rules regarding points usage, so that the system operates according to company policies.",
+        "issue_type": "Epic",
+        "priority": "Medium",
+        "acceptance_criteria": [
+          "Points cannot be used for shipping or taxes",
+          "Points expire after 12 months",
+          "No points earned on transactions using points",
+          "All rules are enforced consistently"
+        ],
+        "stories": [
+          {
+            "summary": "Enforce Points Cannot Pay for Shipping/Taxes",
+            "description": "As a finance team member, I want points discounts to apply only to product subtotal, so that shipping and taxes are always paid with real currency.",
+            "issue_type": "Story",
+            "priority": "Medium",
+            "acceptance_criteria": [
+              "Points discount only reduces product subtotal",
+              "Shipping fees are calculated on original subtotal",
+              "Taxes are calculated on (subtotal - points discount)",
+              "Order breakdown clearly shows this separation"
+            ],
+            "subtasks": [
+              {
+                "summary": "Update tax calculation to exclude points from tax base",
+                "description": "Modify TaxService to calculate taxes on (subtotal - pointsDiscount) rather than full subtotal.",
+                "priority": "Medium"
+              },
+              {
+                "summary": "Ensure shipping calculation uses original subtotal",
+                "description": "Verify ShippingService calculates fees based on pre-discount subtotal, not reduced amount.",
+                "priority": "Low"
+              }
+            ]
+          },
+          {
+            "summary": "Implement Points Expiration (12 Month Rule)",
+            "description": "As a loyalty program manager, I want points to expire 12 months after they're earned, so that we maintain program sustainability.",
+            "issue_type": "Story",
+            "priority": "Low",
+            "acceptance_criteria": [
+              "Points have an expirationDate field set to earnedDate + 12 months",
+              "Expired points are excluded from balance calculations",
+              "Users see expiration dates in their points history",
+              "Scheduled job runs daily to mark expired points"
+            ],
+            "subtasks": [
+              {
+                "summary": "Add expirationDate column to loyalty_points table",
+                "description": "Create database migration to add expirationDate timestamp column, default to earnedDate + 12 months.",
+                "priority": "Low"
+              },
+              {
+                "summary": "Create scheduled job to expire old points",
+                "description": "Implement daily cron job that marks points as expired where expirationDate < current_date.",
+                "priority": "Low"
+              }
+            ]
+          },
+          {
+            "summary": "Prevent Points Earning on Points-Redeemed Transactions",
+            "description": "As a business rule enforcer, I want to ensure users don't earn new points on orders where they redeemed points, so that we prevent double-dipping.",
+            "issue_type": "Story",
+            "priority": "Low",
+            "acceptance_criteria": [
+              "Order flagged as 'pointsRedeemed' = true when points used",
+              "Points earning logic checks this flag",
+              "No points awarded if flag is true",
+              "User sees message: 'Points not earned on this order (points were redeemed)'"
+            ],
+            "subtasks": [
+              {
+                "summary": "Add pointsRedeemed flag to Order model",
+                "description": "Add boolean field pointsRedeemed to orders table, set to true when points discount > 0.",
+                "priority": "Low"
+              },
+              {
+                "summary": "Update points earning service to check redemption flag",
+                "description": "Modify PointsEarningService.awardPoints() to skip awarding if order.pointsRedeemed == true.",
+                "priority": "Low"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
